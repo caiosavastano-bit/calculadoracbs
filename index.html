@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RET × CBS — Calculadora CALU</title>
+<meta name="description" content="Comparador RET (4%) x RET IRPJ/CSLL + CBS no regime regular para incorporação imobiliária — LC 214/2025.">
+<style>
+  :root{
+    --laranja:#E8731A; --laranja-esc:#B85810; --laranja-claro:#FDF1E7;
+    --preto:#1A1A1A; --cinza:#6B6B6B; --linha:#E6E1DC; --fundo:#FAF8F6;
+    --verde:#1F8A4C; --verde-claro:#E8F5EE; --vermelho:#C0392B; --vermelho-claro:#FBECEA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fundo);color:var(--preto);line-height:1.45}
+  header{background:var(--preto);color:#fff;padding:22px 20px 18px}
+  .wrap{max-width:1100px;margin:0 auto}
+  .marca{font-weight:800;letter-spacing:.5px;font-size:15px}
+  .marca span{color:var(--laranja)}
+  h1{margin:6px 0 4px;font-size:26px;line-height:1.15}
+  header p{margin:0;color:#C9C9C9;font-size:14px}
+  main{padding:20px}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:18px}
+  .card h2{font-size:15px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.6px;color:var(--laranja-esc)}
+  .campo{margin-bottom:13px}
+  .campo label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  .campo small{display:block;font-size:11.5px;color:var(--cinza);margin-top:3px}
+  .entrada{display:flex;align-items:center;border:1px solid var(--linha);border-radius:9px;background:#fff;overflow:hidden}
+  .entrada:focus-within{border-color:var(--laranja);box-shadow:0 0 0 3px var(--laranja-claro)}
+  .entrada span{padding:0 10px;color:var(--cinza);font-size:13px;background:#F6F3F0;align-self:stretch;display:flex;align-items:center}
+  .entrada input{border:0;outline:0;padding:10px;font-size:15px;width:100%;background:transparent;font-variant-numeric:tabular-nums}
+  .linha2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .sep{border:0;border-top:1px dashed var(--linha);margin:16px 0}
+  .toggle{display:flex;gap:10px;align-items:flex-start;font-size:13px;cursor:pointer;padding:10px;border-radius:9px;background:var(--laranja-claro)}
+  .toggle input{margin-top:3px;accent-color:var(--laranja)}
+  .placar{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:560px){.placar{grid-template-columns:1fr}}
+  .cen{border-radius:14px;padding:16px;border:2px solid var(--linha);background:#fff}
+  .cen.venc{border-color:var(--verde)}
+  .cen .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--cinza)}
+  .cen .nome{font-weight:700;font-size:16px;margin:2px 0 8px}
+  .cen .valor{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  .cen .ef{font-size:13px;color:var(--cinza)}
+  .selo{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--verde-claro);color:var(--verde)}
+  .destaque{border-radius:14px;padding:16px;margin-bottom:14px;font-size:15px}
+  .destaque.bom{background:var(--verde-claro);color:#145A32}
+  .destaque.ruim{background:var(--vermelho-claro);color:#7B241C}
+  .destaque b{font-size:20px}
+  .barras{margin:6px 0 4px}
+  .barra{margin-bottom:10px}
+  .barra .rot{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .barra .trilho{height:16px;background:#F1EDE9;border-radius:8px;overflow:hidden;display:flex}
+  .barra .seg{height:100%}
+  .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--cinza);margin-top:4px}
+  .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  td{padding:7px 4px;border-bottom:1px solid var(--linha)}
+  td:last-child{text-align:right;white-space:nowrap}
+  tr.sub td{font-weight:700;background:#FBFAF8}
+  tr.tot td{font-weight:800;border-bottom:2px solid var(--preto)}
+  td.menos{color:var(--verde)}
+  .muted{color:var(--cinza);font-size:12px}
+  .notas{font-size:13px;color:#3d3d3d}
+  .notas li{margin-bottom:7px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  button{font:inherit;font-size:13px;font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1px solid var(--laranja);background:var(--laranja);color:#fff}
+  button.sec{background:#fff;color:var(--laranja-esc)}
+  footer{padding:20px;text-align:center;font-size:12px;color:var(--cinza)}
+  .pilha>*+*{margin-top:14px}
+  @media print{
+    body{background:#fff}
+    .grid{grid-template-columns:300px 1fr}
+    .btns,footer .np{display:none}
+    .card,.cen{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="marca">CALU <span>INCORPORADORA</span></div>
+    <h1>Calculadora RET × CBS</h1>
+    <p>Quanto custa ficar no RET de 4% ou sair para a CBS do regime regular, com redutores e créditos da obra (LC 214/2025, sem IBS).</p>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="grid">
+
+  <!-- ENTRADAS -->
+  <section class="card" id="entradas">
+    <h2>Dados do empreendimento</h2>
+
+    <div class="campo">
+      <label for="vgv">VGV (valor geral de vendas)</label>
+      <div class="entrada"><span>R$</span><input id="vgv" inputmode="decimal" value="50.000.000"></div>
+    </div>
+
+    <div class="campo">
+      <label for="unid">Unidades residenciais novas</label>
+      <div class="entrada"><span>un.</span><input id="unid" inputmode="numeric" value="171"></div>
+    </div>
+
+    <div class="campo">
+      <label for="rsocial">Redutor social por unidade</label>
+      <div class="entrada"><span>R$</span><input id="rsocial" inputmode="decimal" value="100.000"></div>
+      <small>R$ 100 mil por imóvel residencial novo (art. 259), corrigido pelo IPCA desde jan/2025. Limitado ao preço de cada unidade.</small>
+    </div>
+
+    <div class="campo">
+      <label for="terreno">Redutor de ajuste (terreno + ITBI + contrapartidas)</label>
+      <div class="entrada"><span>R$</span><input id="terreno" inputmode="decimal" value="0"></div>
+      <small>Custo de aquisição do terreno corrigido pelo IPCA, ITBI e outorga/contrapartidas (arts. 257–258). Também sai da base.</small>
+    </div>
+
+    <hr class="sep">
+    <h2>Custo de obra (gera crédito)</h2>
+
+    <div class="campo">
+      <label for="obra">Custo total de obra</label>
+      <div class="entrada"><span>R$</span><input id="obra" inputmode="decimal" value="30.000.000"></div>
+      <small>Valor sem CBS embutida. Não inclua o terreno aqui.</small>
+    </div>
+
+    <div class="campo">
+      <label>Composição da obra (%)</label>
+      <div class="linha2">
+        <div><div class="entrada"><input id="pMat" inputmode="decimal" value="50"><span>%</span></div><small>Materiais / equip.</small></div>
+        <div><div class="entrada"><input id="pEmp" inputmode="decimal" value="25"><span>%</span></div><small>Empreiteiros</small></div>
+        <div><div class="entrada"><input id="pSem" inputmode="decimal" value="25" readonly style="color:#6B6B6B"><span>%</span></div><small>Sem crédito</small></div>
+      </div>
+      <small>Materiais dão crédito pela alíquota cheia; empreitada de construção civil, pela reduzida; folha própria, Simples e informais = sem crédito (calculado automaticamente).</small>
+    </div>
+
+    <hr class="sep">
+    <h2>Alíquotas</h2>
+
+    <div class="campo">
+      <label for="cbs">Alíquota padrão da CBS</label>
+      <div class="entrada"><input id="cbs" inputmode="decimal" value="11,2"><span>%</span></div>
+      <small>2027–28: referência de 11,3% (TCU, pendente de resolução do Senado) − 0,1 p.p. = 11,2%.</small>
+    </div>
+
+    <div class="campo">
+      <label for="red">Redução na venda de imóveis</label>
+      <div class="entrada"><input id="red" inputmode="decimal" value="50"><span>%</span></div>
+      <small>Art. 261. Alíquota efetiva na venda = <b id="aliqEf">5,60%</b>.</small>
+    </div>
+
+    <label class="toggle"><input type="checkbox" id="his">
+      <span><b>Habitação de interesse social (MCMV)</b><br>RET de 1%: 0,47% IRPJ/CSLL + 0,53% CBS/IBS.</span>
+    </label>
+
+    <div class="btns">
+      <button onclick="window.print()">Imprimir / PDF</button>
+      <button class="sec" onclick="resetar()">Valores de exemplo</button>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="pilha">
+
+    <div class="placar">
+      <div class="cen" id="cenA">
+        <div class="tag">Cenário A</div>
+        <div class="nome">Fica no RET (transição)</div>
+        <div class="valor" id="totA">—</div>
+        <div class="ef" id="efA">—</div>
+        <div id="seloA"></div>
+      </div>
+      <div class="cen" id="cenB">
+        <div class="tag">Cenário B</div>
+        <div class="nome">RET IR/CS + CBS regular</div>
+        <div class="valor" id="totB">—</div>
+        <div class="ef" id="efB">—</div>
+        <div id="seloB"></div>
+      </div>
+    </div>
+
+    <div class="destaque" id="veredito">—</div>
+
+    <div class="card">
+      <h2>Comparação visual</h2>
+      <div class="barras" id="barras"></div>
+      <div class="leg">
+        <span><i style="background:#1A1A1A"></i>IRPJ/CSLL</span>
+        <span><i style="background:#E8731A"></i>PIS/Cofins → CBS</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Cenário A — RET 4% (art. 485)</h2>
+      <table id="tabA"></table>
+      <p class="muted">Recolhimento unificado sobre a receita recebida, sem créditos e sem redutores. Só vale para incorporações com patrimônio de afetação e opção pelo RET feita antes de 1º/01/2029, até receber todas as vendas.</p>
+    </div>
+
+    <div class="card">
+      <h2>Cenário B — CBS no regime regular</h2>
+      <table id="tabB"></table>
+      <p class="muted" id="saldoTxt"></p>
+    </div>
+
+    <div class="card">
+      <h2>Ponto de equilíbrio</h2>
+      <table id="tabEq"></table>
+    </div>
+
+    <div class="card notas">
+      <h2>Premissas e pontos de atenção</h2>
+      <ul>
+        <li><b>Sem IBS.</b> Os 2,08% do RET de transição cobrem CBS <i>e</i> IBS. No regime regular, as parcelas recebidas a partir de 2029 também pagam IBS (com redução de 50%), que esta calculadora não inclui. Se as vendas forem recebidas depois de 2028, o Cenário B fica mais caro do que aparece aqui.</li>
+        <li><b>Alíquota da CBS ainda não é definitiva.</b> O TCU calculou 11,3% de referência para 2027; o Senado precisa fixar por resolução.</li>
+        <li><b>Crédito só sobre CBS efetivamente cobrada na compra.</b> Folha própria, INSS, fornecedores do Simples (crédito limitado) e compras sem nota não geram crédito. Terreno não gera crédito: entra no redutor de ajuste.</li>
+        <li><b>Caixa:</b> a CBS da venda é devida a cada parcela recebida; o crédito nasce na compra da obra. Crédito excedente fica como saldo credor (compensação/ressarcimento), não vira débito negativo.</li>
+        <li>O redutor social é aplicado unidade a unidade e não pode passar do preço da unidade. Aqui usa-se o preço médio (VGV ÷ unidades).</li>
+        <li>No Cenário B, IRPJ/CSLL seguem no RET a 1,92% (art. 4º da Lei 10.931 com a redação da LC 214, a partir de 2027).</li>
+        <li>Simulação para apoio à decisão. Confirmar com o contador antes de formalizar opção.</li>
+      </ul>
+    </div>
+
+  </section>
+</div>
+</main>
+
+<footer>CALU Incorporadora · www.incorporadoracalu.com.br<br><span class="np">Base legal: LC 214/2025 (arts. 251–270, 485), LC 227/2026, Lei 10.931/2004.</span></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pct = v => (v*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+
+function num(id){
+  let s = String($(id).value).trim().replace(/[^\d,.\-]/g,'');
+  if(!s) return 0;
+  // pt-BR: ponto = milhar, vírgula = decimal
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  else if((s.match(/\./g)||[]).length>1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g,'');
+  const n = parseFloat(s);
+  return isNaN(n)?0:n;
+}
+function fmtCampo(el){
+  const id = el.id;
+  if(['vgv','rsocial','terreno','obra'].includes(id)){
+    el.value = Math.round(num(id)).toLocaleString('pt-BR');
+  }
+}
+
+const EXEMPLO = {vgv:'50.000.000',unid:'171',rsocial:'100.000',terreno:'0',obra:'30.000.000',pMat:'50',pEmp:'25',cbs:'11,2',red:'50'};
+function resetar(){ for(const k in EXEMPLO) $(k).value = EXEMPLO[k]; $('his').checked=false; calc(); }
+
+function linha(rot, val, cls=''){ return `<tr class="${cls}"><td>${rot}</td><td class="${val<0?'menos':''}">${val<0?'− '+brl(-val):brl(val)}</td></tr>`; }
+
+function calc(){
+  const vgv = num('vgv'), unid = Math.max(0,Math.round(num('unid')));
+  const rsU = num('rsocial'), terreno = num('terreno'), obra = num('obra');
+  let pMat = Math.min(100,Math.max(0,num('pMat'))), pEmp = Math.min(100-pMat,Math.max(0,num('pEmp')));
+  const pSem = 100 - pMat - pEmp;
+  $('pSem').value = pSem.toLocaleString('pt-BR');
+  const cbsPad = num('cbs')/100, red = num('red')/100;
+  const cbsImovel = cbsPad*(1-red);
+  $('aliqEf').textContent = pct(cbsImovel);
+  const his = $('his').checked;
+
+  const aIR = his ? 0.0047 : 0.0192;
+  const aPC = his ? 0.0053 : 0.0208;
+
+  // Cenário A
+  const A_ir = vgv*aIR, A_cbs = vgv*aPC, A = A_ir + A_cbs;
+
+  // Cenário B
+  const baseAposAjuste = Math.max(0, vgv - terreno);
+  const precoMedioAjustado = unid>0 ? baseAposAjuste/unid : 0;
+  const rsTotal = unid * Math.min(rsU, precoMedioAjustado);
+  const base = Math.max(0, baseAposAjuste - rsTotal);
+  const debito = base * cbsImovel;
+  const crMat = obra*(pMat/100)*cbsPad;
+  const crEmp = obra*(pEmp/100)*cbsImovel;
+  const creditos = crMat + crEmp;
+  const cbsLiq = Math.max(0, debito - creditos);
+  const saldo = Math.max(0, creditos - debito);
+  const B_ir = vgv*aIR, B = B_ir + cbsLiq;
+
+  // Placar
+  $('totA').textContent = brl(A); $('efA').textContent = pct(vgv?A/vgv:0)+' do VGV';
+  $('totB').textContent = brl(B); $('efB').textContent = pct(vgv?B/vgv:0)+' do VGV';
+  const bVence = B < A;
+  $('cenA').classList.toggle('venc', !bVence && A!==B);
+  $('cenB').classList.toggle('venc', bVence);
+  $('seloA').innerHTML = (!bVence && A!==B) ? '<span class="selo">Menor carga</span>' : '';
+  $('seloB').innerHTML = bVence ? '<span class="selo">Menor carga</span>' : '';
+
+  const dif = Math.abs(A-B);
+  const v = $('veredito');
+  if(A===B){ v.className='destaque bom'; v.innerHTML='Os dois cenários empatam.'; }
+  else if(bVence){ v.className='destaque bom'; v.innerHTML=`Sair para a CBS economiza <b>${brl(dif)}</b> (${pct(vgv?dif/vgv:0)} do VGV) em relação ao RET de ${his?'1':'4'}%.`; }
+  else { v.className='destaque ruim'; v.innerHTML=`Ficar no RET economiza <b>${brl(dif)}</b> (${pct(vgv?dif/vgv:0)} do VGV). Com essa obra, os créditos não compensam a CBS.`; }
+
+  // Barras
+  const max = Math.max(A,B,1);
+  const bar = (rot, ir, pc, tot) => `<div class="barra"><div class="rot"><span>${rot}</span><b>${brl(tot)}</b></div>
+    <div class="trilho"><div class="seg" style="width:${ir/max*100}%;background:#1A1A1A"></div><div class="seg" style="width:${pc/max*100}%;background:#E8731A"></div></div></div>`;
+  $('barras').innerHTML = bar('A — RET', A_ir, A_cbs, A) + bar('B — RET IR/CS + CBS', B_ir, cbsLiq, B);
+
+  // Tabela A
+  $('tabA').innerHTML =
+    linha(`VGV`, vgv) +
+    linha(`IRPJ/CSLL (${pct(aIR)})`, A_ir) +
+    linha(`CBS/IBS no RET (${pct(aPC)}, cumulativo)`, A_cbs) +
+    linha(`Total de tributos`, A, 'tot');
+
+  // Tabela B
+  $('tabB').innerHTML =
+    linha(`VGV`, vgv) +
+    (terreno>0 ? linha(`Redutor de ajuste (terreno/ITBI)`, -terreno) : '') +
+    linha(`Redutor social (${unid} × ${brl(Math.min(rsU,precoMedioAjustado))})`, -rsTotal) +
+    linha(`Base de cálculo da CBS`, base, 'sub') +
+    linha(`CBS sobre a venda (${pct(cbsImovel)})`, debito) +
+    linha(`Crédito materiais (${pMat.toLocaleString('pt-BR')}% × ${pct(cbsPad)})`, -crMat) +
+    linha(`Crédito empreitada (${pEmp.toLocaleString('pt-BR')}% × ${pct(cbsImovel)})`, -crEmp) +
+    linha(`Sem crédito (${pSem.toLocaleString('pt-BR')}% da obra)`, 0) +
+    linha(`CBS a pagar`, cbsLiq, 'sub') +
+    linha(`IRPJ/CSLL no RET (${pct(aIR)})`, B_ir) +
+    linha(`Total de tributos`, B, 'tot');
+  $('saldoTxt').textContent = saldo>0
+    ? `Os créditos superam o débito em ${brl(saldo)}. Esse valor fica como saldo credor (não reduz o IRPJ/CSLL).`
+    : `Créditos cobrem ${pct(debito?creditos/debito:0)} do débito de CBS.`;
+
+  // Equilíbrio
+  const credNec = Math.max(0, debito - vgv*aPC); // crédito para a CBS líquida = parcela do RET
+  const credPorReal = (pMat/100)*cbsPad + (pEmp/100)*cbsImovel;
+  const obraNec = credPorReal>0 ? credNec/credPorReal : Infinity;
+  $('tabEq').innerHTML =
+    linha(`CBS líquida que empata com o RET (${pct(aPC)} do VGV)`, vgv*aPC) +
+    linha(`Créditos necessários para empatar`, credNec) +
+    `<tr><td>Custo de obra mínimo (mesma composição)</td><td>${isFinite(obraNec)?brl(obraNec):'—'}</td></tr>` +
+    `<tr><td>Crédito gerado por R$ 1 de obra</td><td>${pct(credPorReal)}</td></tr>`;
+}
+
+document.querySelectorAll('#entradas input').forEach(el=>{
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+  el.addEventListener('blur', ()=>{ fmtCampo(el); calc(); });
+});
+calc();
+</script>
+</body>
+</html>
